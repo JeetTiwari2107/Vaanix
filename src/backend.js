@@ -1,4 +1,13 @@
-import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./config.js";
+import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./config.example.js";
+
+let localConfig = null;
+if (typeof window !== "undefined") {
+  try {
+    localConfig = await import("./config.js");
+  } catch {
+    // Keep cloud mode disabled when no local config is present.
+  }
+}
 
 export function createBackend(url, anonKey, fetcher = (...args) => fetch(...args)) {
   let base = "";
@@ -89,7 +98,10 @@ export function createBackend(url, anonKey, fetcher = (...args) => fetch(...args
   };
 }
 
-const backend = createBackend(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+const backend = createBackend(
+  localConfig?.SUPABASE_URL ?? SUPABASE_URL,
+  localConfig?.SUPABASE_PUBLIC_KEY ?? SUPABASE_PUBLIC_KEY,
+);
 export const backendEnabled = backend.enabled;
 export const backendUser = backend.user;
 export const signIn = backend.signIn;
