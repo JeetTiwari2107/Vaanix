@@ -41,6 +41,8 @@ The microphone uses the device default input through getUserMedia and records lo
 The open-source runtime and model are [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2 and [Whisper Tiny ONNX](https://huggingface.co/onnx-community/whisper-tiny), based on the Apache-2.0 [OpenAI Whisper Tiny model](https://huggingface.co/openai/whisper-tiny). One multilingual model serves every language choice; changing languages does not download another model.
 ## Optional secure cloud backend
 
+In sample mode, your browser console may show a 404 for config.js. This is expected.
+
 The cloud backend uses Supabase Auth and Postgres. The browser talks to Supabase using the project URL and a **publishable/public key**. Every data table has row-level security enabled; the `daily_entries` policies allow an authenticated user to read, insert, and delete only their own records. Access tokens stay in memory and are not written to browser storage. The app never uses a service-role/secret key.
 
 ### Local backend test
