@@ -7,3 +7,4 @@ Thumbs.db
 /.training/
 __pycache__/
 *.py[cod]
+/src/config.js
