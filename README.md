@@ -1,6 +1,6 @@
 # Vaanix — Voice-First Fieldwork Companion for Community Workers across Asia
 
-**Repository:** [JeetTiwari2107/Exploring-Tech](https://github.com/JeetTiwari2107/Exploring-Tech/tree/main/projects/Vaanix)
+**Repository:** [JeetTiwari2107/localgit-studio](https://github.com/JeetTiwari2107/localgit-studio/tree/main/projects/Vaanix)
 
 Vaanix is a voice-first daily-work companion concept for frontline and community workers. This working demo focuses on one Indian Anganwadi daily-entry workflow: it turns a short summary into reviewable fields, which the worker checks and corrects before saving. It has a quick local demo and an optional authenticated Supabase backend.
 
@@ -16,7 +16,7 @@ docker compose up --build
 
 Open [http://localhost:3000](http://localhost:3000). Select a language, choose **Use sample sentence**, review and complete the fields, then save. Stop the app with `Ctrl+C`; run `docker compose down` to remove its container.
 
-**No API key or account needed.** The voice model (Whisper ONNX) runs entirely in your browser. Local demo mode works without signing in. Copy `.env.example` to `.env` only if you want to use your own Supabase project.
+**No API key or account needed.** The voice model (Whisper ONNX) runs entirely in your browser. Local demo mode works without signing in. To enable cloud mode locally, copy `src/config.example.js` to `src/config.js` and set a Supabase project URL and publishable key. The local config file is ignored by Git; never use a service-role/secret key in browser code.
 
 For a quick local preview without Docker, use Python 3's built-in server:
 
@@ -51,11 +51,11 @@ You need Docker Desktop and the [Supabase CLI](https://supabase.com/docs/guides/
 2. Run `supabase start`.
 3. Apply migrations with `supabase db reset`. This recreates the local database, so do not run it against a hosted/production project.
 4. Run the database permission tests with `supabase test db`.
-5. Copy the local API URL and publishable/public key from `supabase status` into `SUPABASE_URL` and `SUPABASE_PUBLIC_KEY` in `src/config.js`.
+5. Copy `src/config.example.js` to `src/config.js`, then set the local API URL and publishable key from `supabase status` in that local file.
 6. Start the web app at `http://127.0.0.1:8080` using Compose. Create a demo account, verify it through local Supabase mail if prompted, sign in, save a fictional entry, then sign out.
 7. To stop local Supabase, run `supabase stop`.
 
-The local app keeps the cloud connection disabled while the values in `src/config.js` are blank. Do not put a secret/service-role key in the browser. The default local app still runs without an account or cloud connection. To try the hosted free tier, create your own Supabase project and apply all migrations in timestamp order from `supabase/migrations/`. Later migrations make child growth columns optional and rename policy labels without changing their access rules. Review SQL before applying it to production. Do not share project credentials in chat or commit secret keys.
+The local app keeps the cloud connection disabled when `src/config.js` is absent or its values are blank. Do not put a secret/service-role key in the browser. The default local app still runs without an account or cloud connection. To try the hosted free tier, create your own Supabase project and apply all migrations in timestamp order from `supabase/migrations/`. Later migrations make child growth columns optional and rename policy labels without changing their access rules. Review SQL before applying it to production. Do not share project credentials in chat or commit secret keys.
 
 The free hosted plan can support a prototype within its quotas. Supabase currently lists two active free projects, up to 50,000 monthly active users and 500 MB database per free project, and pauses free projects after one week of inactivity. Check the [current pricing page](https://supabase.com/pricing) before a demo or deployment because quotas can change.
 
