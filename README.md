@@ -1,7 +1,8 @@
+
 # Vaanix — Voice-First Daily-Entry Prototype for Anganwadi Workers
 
 
-Vaanix is a voice-first daily-work companion concept for frontline and community workers. This working demo focuses on one Indian Anganwadi daily-entry workflow: it turns a short summary into reviewable fields, which the worker checks and corrects before saving. It has a quick local demo and an optional authenticated Supabase backend.
+Vaanix is a voice-first daily-work companion concept for frontline and community workers. This working demo focuses on one Indian Anganwadi daily-entry workflow: it turns a short summary into reviewable fields, which the worker checks and corrects before saving. It has a quick local demo and an optional, user-configured Supabase backend.
 
 **The working form, parser, sample roster, and database are India/Anganwadi-specific. Other countries, sectors, and local workflows are roadmap work, not current features.** This is not an official Poshan Tracker integration. Use fictional demo records only. It does not submit government data, offer health advice, or claim measured impact.
 
@@ -15,7 +16,7 @@ docker compose up --build
 
 Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Select a language, choose **Use sample sentence**, review and complete the fields, then save. Stop the app with `Ctrl+C`; run `docker compose down` to remove its container.
 
-**No API key or account needed.** The voice model (Whisper ONNX) runs entirely in your browser. Local demo mode works without signing in. To enable cloud mode locally, copy `src/config.example.js` to `src/config.js` and set a Supabase project URL and publishable key. The local config file is ignored by Git; never use a service-role/secret key in browser code.
+**Sample mode is ready to use without an account or API key.** The Whisper ONNX model runs entirely in your browser. Sample entries use fictional data and are saved only in this browser. Vaanix does not provide a hosted Supabase project or shared cloud service. In sample mode, the browser console may show a 404 for `config.js`; this is expected. To enable cloud mode, create your own Supabase project and follow the optional setup below. Never use a service-role/secret key in browser code.
 
 For a quick local preview without Docker, use Python 3's built-in server:
 
@@ -37,27 +38,40 @@ The current interface is available in Hindi, Indian English, Bengali, Tamil, and
 The microphone uses the device default input through getUserMedia and records locally until the worker taps Stop or reaches the two-minute limit. Browser noise suppression, echo cancellation, and gain control are requested when available. A multilingual Whisper Tiny ONNX model then transcribes the recording on-device inside a web worker in overlapping chunks; Auto mode lets the model detect the spoken language, while a chosen language acts as a hint. Audio is not sent to a server. The first use downloads about 45 MB of model weights from Hugging Face and caches them; older phones may transcribe more slowly. The model runtime is Transformers.js 4.3.2, loaded from jsDelivr only when transcription begins. It uses WebGPU where available and falls back to WebAssembly. The parser supports a growing set of conversational English and Hindi/Hinglish wording; Bengali, Tamil, and Telugu speech can be transcribed, but their text-to-field parsing is not validated. Review every field, and type the summary if the model is unavailable. Native-speaker testing remains necessary.
 
 The open-source runtime and model are [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2 and [Whisper Tiny ONNX](https://huggingface.co/onnx-community/whisper-tiny), based on the Apache-2.0 [OpenAI Whisper Tiny model](https://huggingface.co/openai/whisper-tiny). One multilingual model serves every language choice; changing languages does not download another model.
-## Optional secure cloud backend
+## Run with your own Supabase project (optional)
+Sample mode needs no account: entries are saved in your own browser only. This repository does not include a hosted backend. To save entries in the cloud, use your own free Supabase project.
 
-In sample mode, your browser console may show a 404 for config.js. This is expected.
+1. Create a project at [supabase.com](https://supabase.com). In the project's API settings, copy the **Project URL** and the **publishable key**.
+2. Install the [Supabase CLI](https://supabase.com/docs/guides/cli).
+3. In the project folder, run:
 
-The cloud backend uses Supabase Auth and Postgres. The browser talks to Supabase using the project URL and a **publishable/public key**. Every data table has row-level security enabled; the `daily_entries` policies allow an authenticated user to read, insert, and delete only their own records. Access tokens stay in memory and are not written to browser storage. The app never uses a service-role/secret key.
+   ```sh
+   supabase login
+   supabase link --project-ref <YOUR_PROJECT_REF>
+   supabase db push --dry-run
+   supabase db push
+   ```
 
-### Local backend test
+   The dry run lists the migrations that will be applied. The second command applies the files in `supabase/migrations/` in order. If you prefer not to use the CLI, paste each migration file into the Supabase SQL Editor, in filename order.
+4. Copy the example config and add your own values.
 
-You need Docker Desktop and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started). The CLI downloads and starts local service images the first time. Use the official installer for your operating system; it is not a runtime app dependency in this repository.
+   Windows PowerShell:
 
-1. From this folder, run `supabase init` once to create the local CLI configuration. Keep the existing migration in `supabase/migrations/`.
-2. Run `supabase start`.
-3. Apply migrations with `supabase db reset`. This recreates the local database, so do not run it against a hosted/production project.
-4. Run the database permission tests with `supabase test db`.
-5. Copy `src/config.example.js` to `src/config.js`, then set the local API URL and publishable key from `supabase status` in that local file.
-6. Start the web app at `http://127.0.0.1:8080` using Compose. Create a demo account, verify it through local Supabase mail if prompted, sign in, save a fictional entry, then sign out.
-7. To stop local Supabase, run `supabase stop`.
+   ```powershell
+   Copy-Item src/config.example.js src/config.js
+   ```
 
-The local app keeps the cloud connection disabled when `src/config.js` is absent or its values are blank. Do not put a secret/service-role key in the browser. The default local app still runs without an account or cloud connection. To try the hosted free tier, create your own Supabase project and apply all migrations in timestamp order from `supabase/migrations/`. Later migrations make child growth columns optional and rename policy labels without changing their access rules. Review SQL before applying it to production. Do not share project credentials in chat or commit secret keys.
+   macOS / Linux:
 
-The free hosted plan can support a prototype within its quotas. Supabase currently lists two active free projects, up to 50,000 monthly active users and 500 MB database per free project, and pauses free projects after one week of inactivity. Check the [current pricing page](https://supabase.com/pricing) before a demo or deployment because quotas can change.
+   ```sh
+   cp src/config.example.js src/config.js
+   ```
+
+   Open `src/config.js` and set your Project URL and publishable key. This file is git-ignored; never commit it.
+5. Restart the app and reload the page.
+
+**Security:** never put a service-role or secret key in browser code. Keep Row Level Security enabled on every table. The migrations turn it on, and `supabase/tests/daily_entries_rls.test.sql` tests it.
+
 
 ### Data and privacy boundary
 
