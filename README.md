@@ -1,7 +1,7 @@
 # Vaanix — Voice-First Daily-Entry Prototype for Anganwadi Workers
 
 
-Vaanix is a voice-first daily-work companion concept for frontline and community workers. This working demo focuses on one Indian Anganwadi daily-entry workflow: it turns a short summary into reviewable fields, which the worker checks and corrects before saving. It has a quick local demo and an optional authenticated Supabase backend.
+Vaanix is a voice-first daily-work companion concept for frontline and community workers. This working demo focuses on one Indian Anganwadi daily-entry workflow: it turns a short summary into reviewable fields, which the worker checks and corrects before saving. It has a quick local demo and an optional, user-configured Supabase backend.
 
 **The working form, parser, sample roster, and database are India/Anganwadi-specific. Other countries, sectors, and local workflows are roadmap work, not current features.** This is not an official Poshan Tracker integration. Use fictional demo records only. It does not submit government data, offer health advice, or claim measured impact.
 
@@ -15,7 +15,7 @@ docker compose up --build
 
 Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Select a language, choose **Use sample sentence**, review and complete the fields, then save. Stop the app with `Ctrl+C`; run `docker compose down` to remove its container.
 
-**No API key or account needed.** The voice model (Whisper ONNX) runs entirely in your browser. Local demo mode works without signing in. To enable cloud mode locally, copy `src/config.example.js` to `src/config.js` and set a Supabase project URL and publishable key. The local config file is ignored by Git; never use a service-role/secret key in browser code.
+**Sample mode is ready to use without an account or API key.** The Whisper ONNX model runs entirely in your browser. Sample entries use fictional data and are saved only in this browser. Vaanix does not provide a hosted Supabase project or shared cloud service. In sample mode, the browser console may show a 404 for `config.js`; this is expected. To enable cloud mode, create your own Supabase project and follow the optional setup below. Never use a service-role/secret key in browser code.
 
 For a quick local preview without Docker, use Python 3's built-in server:
 
@@ -37,11 +37,11 @@ The current interface is available in Hindi, Indian English, Bengali, Tamil, and
 The microphone uses the device default input through getUserMedia and records locally until the worker taps Stop or reaches the two-minute limit. Browser noise suppression, echo cancellation, and gain control are requested when available. A multilingual Whisper Tiny ONNX model then transcribes the recording on-device inside a web worker in overlapping chunks; Auto mode lets the model detect the spoken language, while a chosen language acts as a hint. Audio is not sent to a server. The first use downloads about 45 MB of model weights from Hugging Face and caches them; older phones may transcribe more slowly. The model runtime is Transformers.js 4.3.2, loaded from jsDelivr only when transcription begins. It uses WebGPU where available and falls back to WebAssembly. The parser supports a growing set of conversational English and Hindi/Hinglish wording; Bengali, Tamil, and Telugu speech can be transcribed, but their text-to-field parsing is not validated. Review every field, and type the summary if the model is unavailable. Native-speaker testing remains necessary.
 
 The open-source runtime and model are [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2 and [Whisper Tiny ONNX](https://huggingface.co/onnx-community/whisper-tiny), based on the Apache-2.0 [OpenAI Whisper Tiny model](https://huggingface.co/openai/whisper-tiny). One multilingual model serves every language choice; changing languages does not download another model.
-## Optional secure cloud backend
+## Optional: connect your own Supabase project
 
-In sample mode, your browser console may show a 404 for config.js. This is expected.
 
-The cloud backend uses Supabase Auth and Postgres. The browser talks to Supabase using the project URL and a **publishable/public key**. Every data table has row-level security enabled; the `daily_entries` policies allow an authenticated user to read, insert, and delete only their own records. Access tokens stay in memory and are not written to browser storage. The app never uses a service-role/secret key.
+
+The optional cloud backend requires a Supabase project you create and manage; Vaanix does not provide a hosted backend. It uses Supabase Auth and Postgres. The browser talks to Supabase using the project URL and a **publishable/public key**. Every data table has row-level security enabled; the `daily_entries` policies allow an authenticated user to read, insert, and delete only their own records. Access tokens stay in memory and are not written to browser storage. The app never uses a service-role/secret key.
 
 ### Local backend test
 
