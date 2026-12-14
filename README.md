@@ -1,6 +1,5 @@
-# Vaanix — Voice-First Fieldwork Companion for Community Workers across Asia
+# Vaanix — Voice-First Daily-Entry Prototype for Anganwadi Workers
 
-**Repository:** [JeetTiwari2107/localgit-studio](https://github.com/JeetTiwari2107/localgit-studio/tree/main/projects/Vaanix)
 
 Vaanix is a voice-first daily-work companion concept for frontline and community workers. This working demo focuses on one Indian Anganwadi daily-entry workflow: it turns a short summary into reviewable fields, which the worker checks and corrects before saving. It has a quick local demo and an optional authenticated Supabase backend.
 
@@ -20,7 +19,6 @@ Open [http://localhost:3000](http://localhost:3000). Select a language, choose *
 
 For a quick local preview without Docker, use Python 3's built-in server:
 
-In another terminal, start Python's built-in static server from this folder:
 
 ```sh
 python -m http.server 8080 --bind 127.0.0.1
@@ -85,15 +83,13 @@ Intended effect: reduce typing effort and make daily work records easier to revi
 - `supabase/migrations/` — versioned database schema and row-level security policies.
 - `tests/` — parser, backend request, language, and migration-policy checks, plus a generated synthetic corpus in `tests/fixtures/feature-corpus.json`.
 - `Dockerfile`, `nginx.conf`, `compose.yaml` — local web serving and container security settings.
-- `SECURITY_SCAN.md` — scan scope and limits.
 - `PROJECT_GUIDE.md` — user-friendly frontend, backend, feature, and limitation guide.
-- `LICENSE` — MIT license for this Vaanix project directory; other repository files keep their existing license.
+- `LICENSE` — MIT license.
 
 ## Security notes
 
 The browser is a public client. The publishable Supabase key is not a password; database policies are the access boundary. Never expose a service-role/secret key in `src/config.js`, the browser, GitHub, or a build artifact. For a hosted project, set authentication rules and allowed origins for your actual deployment, use HTTPS, and review the policies before entering any real data.
 
-The repository's Cloudflare Flan Scan report is a limited network scan of the static web container. It does not scan the Supabase project, source code, dependencies, or public production hosting and does not certify the project as secure.
 
 To regenerate the fictional parser and language corpus before running the tests, use:
 
