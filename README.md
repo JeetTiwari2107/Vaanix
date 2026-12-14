@@ -13,7 +13,7 @@ You need Docker Desktop with Compose.
 docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Select a language, choose **Use sample sentence**, review and complete the fields, then save. Stop the app with `Ctrl+C`; run `docker compose down` to remove its container.
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Select a language, choose **Use sample sentence**, review and complete the fields, then save. Stop the app with `Ctrl+C`; run `docker compose down` to remove its container.
 
 **No API key or account needed.** The voice model (Whisper ONNX) runs entirely in your browser. Local demo mode works without signing in. To enable cloud mode locally, copy `src/config.example.js` to `src/config.js` and set a Supabase project URL and publishable key. The local config file is ignored by Git; never use a service-role/secret key in browser code.
 
